@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<meta charset='windows-1252'>
+<meta name='viewport' content='width=device-width'>
+<title>Time Machine</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Segoe UI, Arial;
+    color: #eef;
+    background: #05041a;
+    overflow-x: hidden;
+  }
+  #sky {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+  }
+  header {
+    text-align: center;
+    padding: 40px 16px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 54px;
+    text-shadow: 0 1px #8b7cf6, 0 2px #7c6be0, 0 3px #6a5acd, 0 4px #5546b0, 0 5px #41358c, 0 12px 24px #000;
+  }
+  .planet {
+    width: 130px;
+    height: 130px;
+    margin: 0 auto 34px;
+    border-radius: 50%;
+    position: relative;
+    transform-style: preserve-3d;
+    background: radial-gradient(circle at 30% 30%, #ffd9a0, #e0607e 45%, #3b1760 80%);
+    box-shadow: 0 0 50px #e0607e88;
+    animation: float 6s ease-in-out infinite;
+  }
+  .planet:after {
+    content: '';
+    position: absolute;
+    left: -45px;
+    top: -45px;
+    width: 214px;
+    height: 214px;
+    border: 6px double #9fe8ffcc;
+    border-radius: 50%;
+    transform: rotateX(74deg) rotateY(-12deg);
+  }
+  @keyframes float {
+    50% { transform: translateY(-14px); }
+  }
+  main {
+    max-width: 640px;
+    margin: auto;
+    padding: 0 20px 60px;
+    perspective: 900px;
+  }
+  .k {
+    margin-bottom: 28px;
+    padding: 20px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #221d5ce8, #0d0b2ee8);
+    border: 1px solid #7d74e8;
+    box-shadow: 8px 10px 0 #2b2378, 0 24px 40px #000a;
+    transition: transform .15s;
+  }
+  .k:nth-child(odd) { transform: rotateY(5deg); }
+  .k:nth-child(even) { transform: rotateY(-5deg); }
+  code { color: #ffd27a; font-size: 18px; }
+  small { float: right; color: #aab; }
+  span {
+    display: inline-block;
+    background: #3a3190;
+    border-radius: 20px;
+    padding: 4px 12px;
+    margin: 3px;
+  }
+  em {
+    background: #14b8a6;
+    color: #021;
+    border-radius: 20px;
+    padding: 2px 10px;
+    margin-left: 10px;
+    font-style: normal;
+  }
+  @media(prefers-reduced-motion: reduce) {
+    .planet { animation: none; }
+  }
+</style>
+
+<canvas id='sky'></canvas>
+<header>
+  <div class='planet'></div>
+  <h1>Time Machine</h1>
+  <p>Saved moments: 2. Files on board: 1.</p>
+</header>
+
+<main>
+  <div class='k'>
+    <code>Moment #2: 8cbf7f2</code>
+    <em>Latest</em>
+    <small>16/12/2026 17:00</small>
+    <h3>version 2</h3>
+    <span>main.c</span>
+  </div>
+
+  <div class='k'>
+    <code>Moment #1: 548dbe0</code>
+    <small>16/12/2026 16:55</small>
+    <h3>version 1</h3>
+    <span>main.c</span>
+  </div>
+</main>
+
+<script>
+  var c = document.getElementById('sky'),
+      g = c.getContext('2d'),
+      s = [], i,
+      still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+  function size() { c.width = innerWidth; c.height = innerHeight; }
+  size();
+  onresize = size;
+
+  for (i = 0; i < 350; i++) {
+    s.push({ x: Math.random() * 2 - 1, y: Math.random() * 2 - 1, z: Math.random() });
+  }
+
+  function draw() {
+    g.clearRect(0, 0, c.width, c.height);
+    s.forEach(function(p) {
+      if (!still) p.z -= .002;
+      if (p.z < .05) p.z = 1;
+      var x = c.width / 2 + p.x / p.z * c.width / 2,
+          y = c.height / 2 + p.y / p.z * c.height / 2,
+          r = (1 - p.z) * 2.2;
+      g.fillStyle = '#fff';
+      g.fillRect(x, y, r, r);
+    });
+    if (!still) requestAnimationFrame(draw);
+  }
+  draw();
+
+  [].forEach.call(document.querySelectorAll('.k'), function(k) {
+    k.onmousemove = function(e) {
+      var b = k.getBoundingClientRect();
+      k.style.transform = 'rotateY(' + ((e.clientX - b.left) / b.width - .5) * 14 + 'deg) rotateX(' + (.5 - (e.clientY - b.top) / b.height) * 14 + 'deg) translateZ(25px)';
+    };
+    k.onmouseleave = function() {
+      k.style.transform = '';
+    };
+  });
+</script>
